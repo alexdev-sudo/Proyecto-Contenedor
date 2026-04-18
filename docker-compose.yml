@@ -32,7 +32,7 @@ services:
     image: nginx:latest
     container_name: nginx_proxy
     ports:
-      - "8080:80"
+      - "80:80"
     volumes:
       - ./nginx:/etc/nginx/conf.d
       - ./frontend:/usr/share/nginx/html

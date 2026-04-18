@@ -1,105 +1,289 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-  <title>Mapa de Puntos</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestor de Puntos de Interés - Mapa Interactivo</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
   <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: Arial, sans-serif;
-      background: linear-gradient(to bottom, #e0f7fa, #b2ebf2);
-      margin: 20px;
-      color: #333;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f5f7fa;
+      color: #2c3e50;
+      line-height: 1.6;
     }
-    h2 {
-      color: #00796b;
+
+    header {
+      background: linear-gradient(135deg, #1a5c7a 0%, #2d8ca8 100%);
+      color: white;
+      padding: 25px 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      font-size: 28px;
+      font-weight: 600;
       text-align: center;
-      margin-bottom: 30px;
     }
-    h3 {
-      color: #004d40;
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 20px;
+    }
+
+    .sidebar {
+      background: white;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      height: fit-content;
+      position: sticky;
+      top: 20px;
+    }
+
+    .sidebar h2 {
+      font-size: 18px;
+      color: #1a5c7a;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e8ecf1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #34495e;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #dde4eb;
+      border-radius: 5px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      background-color: #fafbfc;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #2d8ca8;
+      background-color: white;
+      box-shadow: 0 0 0 3px rgba(45, 140, 168, 0.1);
+    }
+
+    .section-divider {
+      margin: 25px 0;
+      border: none;
+      border-top: 1px solid #e8ecf1;
+    }
+
+    .button-group {
+      display: grid;
+      gap: 10px;
       margin-top: 20px;
     }
-    input, select {
-      padding: 8px;
-      margin: 5px 0;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      width: 200px;
-    }
+
     button {
-      padding: 10px 15px;
-      background-color: #00796b;
+      padding: 11px 16px;
+      background-color: #2d8ca8;
       color: white;
       border: none;
-      border-radius: 4px;
+      border-radius: 5px;
       cursor: pointer;
-      margin: 5px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
+
     button:hover {
-      background-color: #004d40;
+      background-color: #1a5c7a;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(45, 140, 168, 0.3);
     }
-    #map {
-      border: 2px solid #00796b;
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.secondary {
+      background-color: #95a5a6;
+    }
+
+    button.secondary:hover {
+      background-color: #7f8c8d;
+    }
+
+    .map-container {
+      background: white;
       border-radius: 8px;
-      margin-top: 20px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
-    hr {
-      border: 1px solid #b2ebf2;
+
+    #map {
+      width: 100%;
+      height: 600px;
+      border-radius: 8px;
     }
-    p {
+
+    .info-text {
+      background-color: #ecf0f1;
+      border-left: 4px solid #2d8ca8;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 13px;
       color: #555;
-      font-style: italic;
+      margin-bottom: 15px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      #map {
+        height: 500px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 22px;
+      }
+
+      .container {
+        padding: 10px;
+        gap: 15px;
+      }
+
+      .sidebar {
+        padding: 15px;
+      }
+
+      #map {
+        height: 400px;
+      }
     }
   </style>
 </head>
 <body>
 
-<h2>Mapa de Puntos de Interes</h2>
+<header>
+  <h1>Gestor de Puntos de Interés</h1>
+</header>
 
-<h3>Registrar nuevo punto</h3>
+<div class="container">
+  <div class="sidebar">
+    <!-- Registrar nuevo punto -->
+    <h2>Registrar Punto</h2>
+    
+    <form onsubmit="registrar(); return false;">
+      <div class="form-group">
+        <label for="nombre">Nombre</label>
+        <input type="text" id="nombre" placeholder="Ej: Parque Central" required>
+      </div>
 
-<input type="text" id="nombre" placeholder="Nombre"><br><br>
-<input type="text" id="descripcion" placeholder="Descripcion"><br><br>
+      <div class="form-group">
+        <label for="descripcion">Descripción</label>
+        <input type="text" id="descripcion" placeholder="Ej: Lugar turístico con restaurantes" required>
+      </div>
 
-<select id="categoria">
-  <option value="">Seleccionar categoria</option>
-  <option value="cultural">Cultural</option>
-  <option value="gastronomico">Gastronomico</option>
-  <option value="salud">Salud</option>
-  <option value="servicio">Servicio</option>
-  <option value="cafeteria">Cafeteria</option>
-  <option value="natural">Natural</option>
-  <option value="financiero">Financiero</option>
-</select><br><br>
+      <div class="form-group">
+        <label for="categoria">Categoría</label>
+        <select id="categoria" required>
+          <option value="">-- Seleccionar categoría --</option>
+          <option value="cultural">Cultural</option>
+          <option value="gastronomico">Gastronómico</option>
+          <option value="salud">Salud</option>
+          <option value="servicio">Servicio</option>
+          <option value="cafeteria">Cafetería</option>
+          <option value="natural">Natural</option>
+          <option value="financiero">Financiero</option>
+        </select>
+      </div>
 
-<input type="number" id="lat" placeholder="Latitud"><br><br>
-<input type="number" id="lng" placeholder="Longitud"><br><br>
+      <div class="info-text">
+        Haz clic en el mapa para seleccionar coordenadas
+      </div>
 
-<button onclick="registrar()">Guardar punto</button>
+      <div class="form-group">
+        <label for="lat">Latitud</label>
+        <input type="number" id="lat" placeholder="14.6349" step="0.0001" readonly>
+      </div>
 
-<hr>
+      <div class="form-group">
+        <label for="lng">Longitud</label>
+        <input type="number" id="lng" placeholder="-90.5069" step="0.0001" readonly>
+      </div>
 
-<h3>Busqueda</h3>
+      <div class="button-group">
+        <button type="submit">Guardar Punto</button>
+      </div>
+    </form>
 
-<input type="number" id="radio" placeholder="Radio en metros">
+    <!-- Búsqueda y filtros -->
+    <hr class="section-divider">
+    <h2>Búsqueda Avanzada</h2>
 
-<select id="categoriaFiltro">
-  <option value="">Todas</option>
-  <option value="cultural">Cultural</option>
-  <option value="gastronomico">Gastronomico</option>
-  <option value="salud">Salud</option>
-  <option value="servicio">Servicio</option>
-  <option value="cafeteria">Cafeteria</option>
-  <option value="natural">Natural</option>
-  <option value="financiero">Financiero</option>
-</select>
+    <div class="form-group">
+      <label for="radio">Radio (metros)</label>
+      <input type="number" id="radio" placeholder="500" min="100" step="100">
+    </div>
 
-<button onclick="filtrar()">Buscar</button>
-<button onclick="cargarTodos()">Mostrar todos</button>
+    <div class="form-group">
+      <label for="categoriaFiltro">Filtrar por Categoría</label>
+      <select id="categoriaFiltro">
+        <option value="">Todas las categorías</option>
+        <option value="cultural">Cultural</option>
+        <option value="gastronomico">Gastronómico</option>
+        <option value="salud">Salud</option>
+        <option value="servicio">Servicio</option>
+        <option value="cafeteria">Cafetería</option>
+        <option value="natural">Natural</option>
+        <option value="financiero">Financiero</option>
+      </select>
+    </div>
 
-<p>Haz clic en el mapa para elegir coordenadas</p>
+    <div class="button-group">
+      <button onclick="filtrar()">Buscar</button>
+      <button onclick="cargarTodos()" class="secondary">Mostrar Todos</button>
+    </div>
+  </div>
 
-<div id="map" style="height: 500px;"></div>
+  <!-- Mapa -->
+  <div class="map-container">
+    <div id="map"></div>
+  </div>
+</div>
 
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 
@@ -107,162 +291,185 @@
 
 var map = L.map('map').setView([14.6349, -90.5069], 13);
 
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: 'OpenStreetMap'
-}).addTo(map);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors'
+  }).addTo(map);
 
-let markers = [];
-let markerSeleccion = null;
-let circulo = null; // ← para el radio
+  let markers = [];
+  let markerSeleccion = null;
+  let circulo = null;
 
-// CLICK EN MAPA
-map.on('click', function(e) {
+  // CLICK EN MAPA
+  map.on('click', function(e) {
+    const lat = e.latlng.lat;
+    const lng = e.latlng.lng;
 
-  const lat = e.latlng.lat;
-  const lng = e.latlng.lng;
+    document.getElementById("lat").value = lat.toFixed(4);
+    document.getElementById("lng").value = lng.toFixed(4);
 
-  document.getElementById("lat").value = lat;
-  document.getElementById("lng").value = lng;
+    if (markerSeleccion) {
+      map.removeLayer(markerSeleccion);
+    }
 
-  if (markerSeleccion) {
-    map.removeLayer(markerSeleccion);
-  }
-
-  markerSeleccion = L.marker([lat, lng])
+    markerSeleccion = L.marker([lat, lng], {
+      icon: L.icon({
+        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34]
+      })
+    })
     .addTo(map)
-    .bindPopup(`Punto seleccionado<br>Lat: ${lat}<br>Lng: ${lng}`)
+    .bindPopup(`<strong>Punto Seleccionado</strong><br>Lat: ${lat.toFixed(4)}<br>Lng: ${lng.toFixed(4)}`)
     .openPopup();
-});
-
-// LIMPIAR MARCADORES Y CÍRCULO
-function limpiarMarcadores() {
-  markers.forEach(m => map.removeLayer(m));
-  markers = [];
-
-  if (circulo) {
-    map.removeLayer(circulo);
-    circulo = null;
-  }
-}
-
-// DIBUJAR PUNTOS
-function dibujarPuntos(data) {
-  limpiarMarcadores();
-
-  if (data.length === 0) {
-    alert("No hay resultados");
-    return;
-  }
-
-  data.forEach(p => {
-
-    const marker = L.marker([p.lat, p.lng])
-      .addTo(map)
-      .bindPopup(`
-        <b>${p.nombre}</b><br>
-        ${p.descripcion}<br>
-        Categoria: ${p.categoria}<br>
-        Lat: ${p.lat}<br>
-        Lng: ${p.lng}
-      `);
-
-    markers.push(marker);
   });
-}
 
-// MOSTRAR TODOS
-function cargarTodos() {
-  limpiarMarcadores();
+  // LIMPIAR MARCADORES Y CÍRCULO
+  function limpiarMarcadores() {
+    markers.forEach(m => map.removeLayer(m));
+    markers = [];
 
-  fetch('/api/puntos')
-    .then(res => res.json())
-    .then(data => dibujarPuntos(data));
-}
-
-// FILTRAR
-function filtrar() {
-
-  const lat = document.getElementById("lat").value;
-  const lng = document.getElementById("lng").value;
-  const radio = document.getElementById("radio").value;
-  const categoria = document.getElementById("categoriaFiltro").value;
-
-  let url = `/api/puntos/filtro?`;
-
-  if (lat && lng) {
-    url += `lat=${lat}&lng=${lng}`;
+    if (circulo) {
+      map.removeLayer(circulo);
+      circulo = null;
+    }
   }
 
-  if (radio) {
-    url += `&radio=${radio}`;
+  // DIBUJAR PUNTOS
+  function dibujarPuntos(data) {
+    limpiarMarcadores();
+
+    if (data.length === 0) {
+      alert("No hay resultados con los filtros especificados");
+      return;
+    }
+
+    data.forEach(p => {
+      const marker = L.marker([p.lat, p.lng])
+        .addTo(map)
+        .bindPopup(`
+          <div style="min-width: 200px;">
+            <strong style="font-size: 14px; color: #1a5c7a;">${p.nombre}</strong><br>
+            <em style="color: #7f8c8d;">${p.descripcion}</em><br>
+            <hr style="margin: 6px 0; border: none; border-top: 1px solid #ecf0f1;">
+            <small><strong>Categoría:</strong> ${p.categoria}</small><br>
+            <small><strong>Lat:</strong> ${p.lat.toFixed(4)}</small><br>
+            <small><strong>Lng:</strong> ${p.lng.toFixed(4)}</small>
+          </div>
+        `);
+
+      markers.push(marker);
+    });
+
+    // Ajustar zoom al primer punto
+    if (data.length > 0) {
+      map.setView([data[0].lat, data[0].lng], 14);
+    }
   }
 
-  if (categoria) {
-    url += `&categoria=${categoria}`;
+  // MOSTRAR TODOS
+  function cargarTodos() {
+    limpiarMarcadores();
+
+    fetch('/api/puntos')
+      .then(res => res.json())
+      .then(data => {
+        dibujarPuntos(data);
+        if (data.length > 0) {
+          console.log(`Cargados ${data.length} puntos`);
+        }
+      })
+      .catch(err => alert("Error al cargar puntos: " + err));
   }
 
-  fetch(url)
+  // FILTRAR
+  function filtrar() {
+    const lat = document.getElementById("lat").value;
+    const lng = document.getElementById("lng").value;
+    const radio = document.getElementById("radio").value;
+    const categoria = document.getElementById("categoriaFiltro").value;
+
+    let url = `/api/puntos/filtro?`;
+
+    if (lat && lng) {
+      url += `lat=${lat}&lng=${lng}`;
+    }
+
+    if (radio) {
+      url += `&radio=${radio}`;
+    }
+
+    if (categoria) {
+      url += `&categoria=${categoria}`;
+    }
+
+    fetch(url)
+      .then(res => res.json())
+      .then(data => {
+        dibujarPuntos(data);
+
+        // DIBUJAR EL RADIO (CÍRCULO)
+        if (lat && lng && radio) {
+          if (circulo) {
+            map.removeLayer(circulo);
+          }
+
+          circulo = L.circle([lat, lng], {
+            radius: parseFloat(radio),
+            color: '#2d8ca8',
+            fillColor: '#2d8ca8',
+            fillOpacity: 0.15,
+            weight: 2
+          }).addTo(map);
+
+          map.setView([lat, lng], 15);
+        }
+      })
+      .catch(err => alert("Error en la búsqueda: " + err));
+  }
+
+  // REGISTRAR
+  function registrar() {
+    const nombre = document.getElementById("nombre").value;
+    const descripcion = document.getElementById("descripcion").value;
+    const categoria = document.getElementById("categoria").value;
+    const lat = document.getElementById("lat").value;
+    const lng = document.getElementById("lng").value;
+
+    if (!nombre || !descripcion || !categoria || !lat || !lng) {
+      alert("Por favor completa todos los campos");
+      return;
+    }
+
+    fetch('/api/puntos', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        nombre,
+        descripcion,
+        categoria,
+        lat: parseFloat(lat),
+        lng: parseFloat(lng)
+      })
+    })
     .then(res => res.json())
     .then(data => {
-
-      dibujarPuntos(data);
-
-      // DIBUJAR EL RADIO (CÍRCULO)
-      if (lat && lng && radio) {
-
-        if (circulo) {
-          map.removeLayer(circulo);
-        }
-
-        circulo = L.circle([lat, lng], {
-          radius: parseFloat(radio),
-          color: 'blue',
-          fillColor: '#3b82f6',
-          fillOpacity: 0.2
-        }).addTo(map);
-
-        map.setView([lat, lng], 15);
-      }
-
-    });
-}
-
-// REGISTRAR
-function registrar() {
-
-  const nombre = document.getElementById("nombre").value;
-  const descripcion = document.getElementById("descripcion").value;
-  const categoria = document.getElementById("categoria").value;
-  const lat = document.getElementById("lat").value;
-  const lng = document.getElementById("lng").value;
-
-  if (!nombre || !descripcion || !categoria || !lat || !lng) {
-    alert("Completa todos los campos");
-    return;
+      alert("Punto registrado exitosamente");
+      document.getElementById("nombre").value = '';
+      document.getElementById("descripcion").value = '';
+      document.getElementById("categoria").value = '';
+      document.getElementById("lat").value = '';
+      document.getElementById("lng").value = '';
+      cargarTodos();
+    })
+    .catch(err => alert("Error al registrar: " + err));
   }
 
-  fetch('/api/puntos', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      nombre,
-      descripcion,
-      categoria,
-      lat,
-      lng
-    })
-  })
-  .then(res => res.json())
-  .then(data => {
-    alert("Punto guardado");
-    cargarTodos();
-  });
-}
-
-// INICIO
-cargarTodos();
+  // Cargar todos los puntos al iniciar
+  window.addEventListener('load', cargarTodos);
 
 </script>
 
